@@ -1,0 +1,70 @@
+name: Mirror Field & Fiber
+
+# Keeps a copy of the Field & Fiber site at aneeshd98.github.io/subthalamic-lab/, built from the
+# main branch of aneeshd98/field-and-fiber. Some work networks open the custom domain only in an
+# isolated browser that forgets progress after each session; this address opens normally there.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a new source commit
+        id: src
+        run: |
+          sha=$(git ls-remote https://github.com/aneeshd98/field-and-fiber.git refs/heads/main | cut -f1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" = "$(cat subthalamic-lab/source-commit.txt 2>/dev/null)" ]; then
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.src.outputs.fresh != 'true'
+        with:
+          repository: aneeshd98/field-and-fiber
+          ref: ${{ steps.src.outputs.sha }}
+          path: source
+
+      - uses: actions/setup-node@v4
+        if: steps.src.outputs.fresh != 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: source/dbs-learn/package-lock.json
+
+      - name: Build the site
+        if: steps.src.outputs.fresh != 'true'
+        working-directory: source/dbs-learn
+        run: npm ci && npm run build && npm run build:site
+
+      - name: Publish the copy
+        if: steps.src.outputs.fresh != 'true'
+        env:
+          SHA: ${{ steps.src.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf subthalamic-lab
+          cp -r source/dbs-learn/site subthalamic-lab
+          rm -f subthalamic-lab/404.html
+          echo "$SHA" > subthalamic-lab/source-commit.txt
+          rm -rf source
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A subthalamic-lab
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Mirror Field & Fiber at ${SHA:0:7}"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true

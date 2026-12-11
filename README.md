@@ -1,27 +1,20 @@
-# Old-address redirect
+# aneeshd98.github.io
 
-The course moved from `aneeshd98.github.io/subthalamic-lab/` (and, before that,
-`aneeshd98.github.io/coding-practice/`) to **https://fieldandfiber.aneeshdeshpande.dev/**.
+This site holds a copy of **Field & Fiber**, at **https://aneeshd98.github.io/subthalamic-lab/**.
+The main address is https://fieldandfiber.aneeshdeshpande.dev/, built from
+[aneeshd98/field-and-fiber](https://github.com/aneeshd98/field-and-fiber).
 
-These files are the whole of the `aneeshd98.github.io` user site. GitHub Pages serves `404.html`
-for any address on that site with nothing else at it, which after the repository rename includes
-both old course addresses. The page:
+Why a copy: some work networks open the custom domain only in an isolated browser, which forgets
+progress after each session. This address opens normally there. It is also where the course used
+to live, so progress saved here before the move is still here. Progress is kept separately at each
+address.
 
-- sends visitors to the same lesson at the new address;
-- when the visitor has progress saved at the old address, stops instead and shows it as a
-  progress code (with a "Continue" link that also carries it), because networks that open the
-  new address in an isolated browser can drop progress carried in the link and forget it after
-  each session. The code is made as in `dbs-learn/src/app/progressCode.ts`; keep the two in step;
-- brings their saved progress with them in the URL fragment, which browsers never send to a
-  server (local storage is per site, so it would otherwise stay at the old address). The course
-  imports it once, only into a browser with no progress at the new address yet
-  (`dbs-learn/src/app/carry.ts`);
-- shows a "moving" message and keeps retrying while the new address waits for its certificate;
-- before the rename, sends old `/coding-practice/` links to the course still at `/subthalamic-lab/`.
+- `subthalamic-lab/` is the built site. Don't edit it by hand. `.github/workflows/mirror.yml`
+  rebuilds it from field-and-fiber's `main` every hour, and on demand (Actions → Mirror Field &
+  Fiber → Run workflow). `subthalamic-lab/source-commit.txt` records which commit it was built from.
+- `404.html` sends old course links (`/coding-practice/…` and missing pages under
+  `/subthalamic-lab/`) to the copy, on this same site. Every other address goes to
+  https://aneeshdeshpande.dev/.
 
-Any other address, and the site root, go to https://aneeshdeshpande.dev/.
-
-To publish: put `index.html`, `404.html` and `.nojekyll` at the root of a **public** repository
-named `aneeshd98.github.io`, and turn on Pages for it (Deploy from a branch, `main`, `/ (root)`).
-Never create a repository named `subthalamic-lab` again: it would break GitHub's redirect from the
-old repository name.
+Pages: Deploy from a branch, `main`, `/ (root)`. The repository must stay public.
+Never create a repository named `subthalamic-lab`: GitHub Pages would serve it in place of this copy.
