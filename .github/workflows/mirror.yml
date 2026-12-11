@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
 
 concurrency:
   group: mirror
@@ -54,7 +53,6 @@ jobs:
         if: steps.src.outputs.fresh != 'true'
         env:
           SHA: ${{ steps.src.outputs.sha }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           rm -rf subthalamic-lab
           cp -r source/dbs-learn/site subthalamic-lab
@@ -67,4 +65,3 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Mirror Field & Fiber at ${SHA:0:7}"
           git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
